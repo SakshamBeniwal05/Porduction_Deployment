@@ -1,0 +1,31 @@
+services:
+  serviceA:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    portS:
+      - "5000:5000"
+    networks:
+      - internally-with-caddy-serverA
+  
+  caddy:
+    image: caddy:latest
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.serverArouter.rule=Host(`customurlname`)'
+      - 'traefik.http.routers.serverArouter.entrypoints=websecure'
+      - 'traefik.http.routers.serverArouter.tls=true'
+      - 'traefik.http.routers.serverArouter.tls.certresolver=certificate_resolver'
+      - 'traefik.http.services.serverArouter.loadbalancer.server.port=5000'
+      - 'traefik.docker.network=network-with-serverA'
+    networks:
+      - network-with-serverA
+      - internally-with-caddy-serverA
+
+network:
+  internally-with-caddy-serverB:
+    driver: bridge
+  network-with-serverB:
+    external: true
